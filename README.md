@@ -1,202 +1,73 @@
-# Contador de Acessos com Flask + Redis + Docker Compose
+# Contador de Acessos — Flask + Redis + Docker Compose
 
-Projeto desenvolvido em Python utilizando Flask e Redis para criar um contador de acessos persistente. A aplicação incrementa automaticamente o número de visitas a cada acesso realizado na página principal, utilizando Redis como armazenamento em memória e Docker Compose para orquestração dos containers.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)
 
----
+Aplicação web que conta quantas vezes a página foi visitada. O Flask recebe a requisição, o Redis guarda o contador e o Docker Compose sobe os dois serviços juntos, com volume para o valor sobreviver a um `docker compose down`.
 
-## Objetivo
+É um projeto pequeno, feito para praticar comunicação entre containers e persistência de dados.
 
-Demonstrar a integração entre uma aplicação web e um banco de dados em memória utilizando containers Docker, aplicando conceitos de:
+## Como funciona
 
-- Desenvolvimento Backend
-- APIs Web
-- Comunicação entre serviços
-- Persistência de dados em Redis
-- Containerização
-- Orquestração com Docker Compose
-
----
-
-## Tecnologias utilizadas
-
-- Python 3
-- Flask
-- Redis
-- Docker
-- Docker Compose
-
----
-
-## Estrutura do projeto
-
-```bash
-contador_acesso/
-│
-├── aplicacaoteste/
-│   ├── app.py
-│   ├── Dockerfile
-│   ├── dependencias.txt
-│   └── docker-compose.yaml
+```text
+Navegador ──► web (Flask :5000) ──► db (Redis :6379)
+                                     INCR hits
 ```
 
----
+1. A rota `/` executa `INCR hits` no Redis (operação atômica, cria a chave se não existir).
+2. O Flask devolve a contagem atualizada.
+3. O volume `redis-data` mantém o valor entre reinicializações.
 
-## Funcionamento
+## Como rodar
 
-Ao acessar a rota principal (`/`):
-
-1. A aplicação Flask recebe uma requisição HTTP.
-2. O sistema se conecta ao serviço Redis.
-3. O comando `INCR` incrementa automaticamente a chave `hits`.
-4. O Redis retorna o valor atualizado.
-5. O Flask exibe a quantidade de visitas registradas.
-
-Exemplo de retorno:
+Pré-requisito: Docker com Docker Compose.
 
 ```bash
-Olá! Esta página foi visitada 15 vezes.
-```
-
----
-
-## Arquivos do projeto
-
-### app.py
-
-Arquivo principal da aplicação responsável por:
-
-- Inicializar o servidor Flask
-- Estabelecer conexão com Redis
-- Criar a rota principal
-- Incrementar o contador de acessos
-
----
-
-### Dockerfile
-
-Define a imagem da aplicação contendo:
-
-- Ambiente Python
-- Instalação das dependências
-- Configuração do container
-- Inicialização do servidor Flask
-
----
-
-### dependencias.txt
-
-Arquivo contendo as bibliotecas utilizadas:
-
-```txt
-Flask
-redis
-```
-
----
-
-### docker-compose.yaml
-
-Responsável por orquestrar os serviços da aplicação:
-
-- Container da aplicação Flask
-- Container Redis
-- Rede interna entre serviços
-- Mapeamento de portas
-
----
-
-## Como executar o projeto
-
-### Pré-requisitos
-
-Instale:
-
-- Docker
-- Docker Compose
-
----
-
-### Clonar o repositório
-
-```bash
-git clone https://github.com/seu-usuario/contador_acesso.git
-```
-
-Entre na pasta:
-
-```bash
-cd contador_acesso/aplicacaoteste
-```
-
----
-
-### Executar a aplicação
-
-Suba os containers:
-
-```bash
+git clone https://github.com/enzonagashima/access-counter.git
+cd access-counter/aplicacaoteste
 docker compose up --build
 ```
 
----
+Acesse **http://localhost:8080** e atualize a página:
 
-## Acessar aplicação
-
-Após iniciar os containers:
-
-```bash
-http://localhost:5000
-```
-
-Ao atualizar a página, o contador será incrementado automaticamente.
-
----
-
-## Exemplo de execução
-
-Primeiro acesso:
-
-```bash
-Olá! Esta página foi visitada 1 vezes.
-```
-
-Segundo acesso:
-
-```bash
+```text
+Olá! Esta página foi visitada 1 vez.
 Olá! Esta página foi visitada 2 vezes.
 ```
 
-Terceiro acesso:
+### Rotas
 
-```bash
-Olá! Esta página foi visitada 3 vezes.
+| Rota      | Descrição                                   |
+| --------- | ------------------------------------------- |
+| `/`       | Incrementa e mostra o contador              |
+| `/health` | Verifica se a aplicação alcança o Redis     |
+
+### Variáveis de ambiente
+
+| Variável      | Padrão | Uso                         |
+| ------------- | ------ | --------------------------- |
+| `REDIS_HOST`  | `db`   | Host do Redis               |
+| `REDIS_PORT`  | `6379` | Porta do Redis              |
+| `FLASK_DEBUG` | —      | `1` liga o modo debug       |
+
+## Estrutura
+
+```text
+aplicacaoteste/
+├── app.py               # Aplicação Flask
+├── requirements.txt     # Dependências Python
+├── Dockerfile           # Imagem da aplicação
+└── docker-compose.yaml  # Orquestra web + Redis
 ```
 
----
+## Próximos passos
 
-## Conceitos aplicados
-
-✔ APIs Web com Flask  
-✔ Integração entre serviços  
-✔ Redis como armazenamento em memória  
-✔ Comunicação entre containers  
-✔ Docker Compose  
-✔ Persistência de dados  
-✔ Desenvolvimento Backend
+- Testes automatizados com `pytest` e `fakeredis`
+- Contador por rota
+- Pipeline de CI com GitHub Actions
 
 ---
 
-## Melhorias futuras
-
-- Adicionar interface frontend
-- Implementar métricas de acesso
-- Criar múltiplas rotas
-- Adicionar logs estruturados
-- Configuração via variáveis de ambiente
-- Implementar testes automatizados
-
----
-
-
-
-Desenvolvedor com experiência em automações, dados e desenvolvimento de soluções e integrações de sistemas.
+Feito por [Enzo Hideki](https://github.com/enzonagashima).
