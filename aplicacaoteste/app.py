@@ -1,17 +1,30 @@
-from flask import Flask
-from redis import Redis
 import os
 
-app = Flask(__name__)
-# O nome 'db' é o nome do serviço que daremos ao Redis no docker-compose!
-redis_db = Redis(host='db', port=6379)
+from flask import Flask
+from redis import Redis
 
-@app.route('/')
+app = Flask(__name__)
+
+# "db" é o nome do serviço Redis no docker-compose.yaml
+redis_db = Redis(
+    host=os.getenv("REDIS_HOST", "db"),
+    port=int(os.getenv("REDIS_PORT", "6379")),
+)
+
+
+@app.route("/")
 def hello():
-    # Tenta obter a contagem; se não existir, define como 1
-    # 'incr' é um comando do Redis que incrementa o valor de uma chave
-    count = redis_db.incr('hits')
-    return f'Olá! Esta página foi visitada {count} vezes.'
+    # INCR cria a chave com valor 1 se ela não existir e incrementa de forma atômica
+    count = redis_db.incr("hits")
+    vezes = "vez" if count == 1 else "vezes"
+    return f"Olá! Esta página foi visitada {count} {vezes}."
+
+
+@app.route("/health")
+def health():
+    redis_db.ping()
+    return {"status": "ok"}
+
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=os.getenv("FLASK_DEBUG") == "1")
